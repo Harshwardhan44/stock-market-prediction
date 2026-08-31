@@ -9,14 +9,14 @@ An end-to-end Machine Learning web application to forecast stock closing prices 
 * **Real-time & Historical Data Ingestion** using Yahoo Finance (`yfinance`) API
 * **Technical Feature Engineering** with rolling Moving Averages (MA5, MA20, MA100, MA200) and lag features
 * **Deep Learning & Classical ML Models**: Stacked LSTM, Random Forest Regressor, and Linear Regression
-* **Model Benchmarking** using standard error metrics: MSE, RMSE, and MAE
+* **Pre-trained Architecture & Weights** trained on 60-day historical sequence windows
 * **Interactive Frontend Dashboard** built using Streamlit
-* **Modular Pipeline** for preprocessing, scaling, sequence building, and prediction
-* **Predictive Visualizations** with test set predicted vs. actual price curves
+* **Modular Pipeline** for preprocessing, feature extraction, and prediction
+* **Model Evaluation** with standard regression metrics (MSE, RMSE, MAE) and visualization charts
 
 ---
 
-## 🛠️ Tech Stack
+## 💻 Tech Stack
 
 * **Python**
 * **TensorFlow / Keras**
