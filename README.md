@@ -16,7 +16,7 @@ An end-to-end Machine Learning web application and REST API to forecast stock cl
 
 | ⚙️ Installation & Setup |
 | :--- |
-| 1. Clone the repository:<br>```bash<br>git clone [https://github.com/Harshwardhan44/stock-market-prediction.git](https://github.com/Harshwardhan44/stock-market-prediction.git)<br>cd stock-market-prediction<br>```<br>2. Create and activate a virtual environment:<br>```bash<br>python -m venv venv<br>venv\Scripts\activate  # On Windows<br>```<br>3. Install dependencies:<br>```bash<br>pip install -r requirements.txt<br>```<br>4. Run the Streamlit dashboard:<br>```bash<br>streamlit run app.py<br>``` |
+| 1. Clone the repository:<br>`git clone https://github.com/Harshwardhan44/stock-market-prediction.git`<br>`cd stock-market-prediction`<br>2. Create and activate a virtual environment:<br>`python -m venv venv`<br>`venv\Scripts\activate  # On Windows`<br>3. Install dependencies:<br>`pip install -r requirements.txt`<br>4. Run the Streamlit dashboard:<br>`streamlit run app.py` |
 
 ## REST API & Testing
 
@@ -24,7 +24,7 @@ An end-to-end Machine Learning web application and REST API to forecast stock cl
 ```bash
 python model_pipeline.py
 ```
-Trains the models using a leak-free train-split scaler fit, prints evaluation metrics alongside a naive persistence baseline, and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`[cite: 18].
+Trains the models using a leak-free train-split scaler fit, prints evaluation metrics alongside a naive persistence baseline, and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`.
 
 ### 2. Start the FastAPI Server
 ```bash
@@ -39,10 +39,10 @@ Open `http://127.0.0.1:8000/docs` for interactive Swagger documentation.
 ```bash
 python -m pytest -v
 ```
-Tests run with mocked model and scaler artifacts so they pass on a fresh clone without requiring local training first[cite: 17].
+Tests run with mocked model and scaler artifacts so they pass on a fresh clone without requiring local training first.
 
 ## Limitations & Evaluation Notes
 
-* **Price-Scale & Ticker Scope:** The default serialized model and scaler artifacts are trained on historical `AAPL` data (`2020-01-01` to `2025-01-01`) and reflect that price scale[cite: 15]. Passing series in a very different price range or asset class without retraining or per-ticker normalization will produce uncalibrated predictions[cite: 15].
-* **Baseline Comparison:** On daily closing price forecasting, a naive persistence baseline (`Tomorrow = Today`) is a strong benchmark to beat[cite: 15, 18]. Future iterations can explore forecasting returns/percentage changes, walk-forward validation, and hyperparameter tuning.
+* **Price-Scale & Ticker Scope:** The default serialized model and scaler artifacts are trained on historical `AAPL` data (`2020-01-01` to `2025-01-01`) and reflect that price scale. Passing series in a very different price range or asset class without retraining or per-ticker normalization will produce uncalibrated predictions.
+* **Baseline Comparison:** On daily closing price forecasting, a naive persistence baseline (`Tomorrow = Today`) is a strong benchmark to beat. Future iterations can explore forecasting returns/percentage changes, walk-forward validation, and hyperparameter tuning.
 * **Disclaimer:** This project is for educational and demonstration purposes only and is not financial or investment advice.
