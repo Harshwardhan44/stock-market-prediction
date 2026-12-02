@@ -1,35 +1,38 @@
-# 📈 Stock Market Prediction using Machine Learning
+# Stock Market Prediction using Machine Learning
 
-An end-to-end Machine Learning web application to forecast stock closing prices using Linear Regression, Random Forest, and Stacked LSTM neural networks with interactive visualizations.
+An end-to-end Machine Learning web application to forecast stock closing prices using Linear Regression, Random Forest, and Stacked LSTM neural networks.
 
-| 🚀 Features |
-| :--- |
-| • **Real-time & Historical Data Ingestion** using Yahoo Finance (`yfinance`) API<br>• **Technical Feature Engineering** with rolling Moving Averages (MA5, MA20, MA100, MA200) and lag features<br>• **Deep Learning & Classical ML Models**: Stacked LSTM, Random Forest Regressor, and Linear Regression<br>• **Pre-trained Architecture & Weights** trained on 60-day sequence windows<br>• **Interactive Frontend Dashboard** built using Streamlit<br>• **Modular Pipeline** for preprocessing, feature extraction, and prediction<br>• **Predictive Visualizations** with test set predicted vs. actual price curves |
+## Features
+- Fetches real-time market data using Yahoo Finance API.
+- Implements Linear Regression, Random Forest, and Stacked LSTM models.
+- Calculates MSE, RMSE, and MAE for performance comparison.
+- Interactive dashboard built with Streamlit.
 
-| 💻 Tech Stack |
-| :--- |
-| • **Python**<br>• **TensorFlow / Keras**<br>• **Scikit-Learn**<br>• **Pandas**<br>• **NumPy**<br>• **Matplotlib**<br>• **Streamlit**<br>• **yfinance** |
+## Setup Instructions
 
-| 📁 Project Structure |
-| :--- |
-| ```text<br>stock-market-prediction/<br>├── .gitignore<br>├── requirements.txt<br>├── README.md<br>├── model_pipeline.py<br>└── app.py<br>``` |
+1. Clone this repository:
+   ```bash
+   git clone <your-repo-url>
+   cd stock-market-prediction
 
-| ⚙️ Installation & Setup |
-| :--- |
-| **Clone the repository:**<br>```bash<br>git clone [https://github.com/Harshwardhan44/stock-market-prediction.git](https://github.com/Harshwardhan44/stock-market-prediction.git)<br>```<br><br>**Navigate to project:**<br>```bash<br>cd stock-market-prediction<br>```<br><br>**Install dependencies:**<br>```bash<br>pip install -r requirements.txt<br>```<br><br>**Run the application:**<br>```bash<br>streamlit run app.py<br>```<br><br>**Open frontend:**<br>Open `http://localhost:8501` in your browser. |
+## REST API & Testing
 
-| 🎯 Functionality |
-| :--- |
-| • **Input Stock Ticker:** Provide any valid equity symbol (e.g., `AAPL`, `TCS.NS`, `RELIANCE.NS`)<br>• **Select Date Range:** Pick custom start and end dates for historical data<br>• **System processes data:** Automatically cleans missing values, extracts technical indicators, and normalizes features<br>• **Multi-Model Training & Forecasting:** Generates price forecasts using Linear Regression, Random Forest, and LSTM<br>• **Predicted results & metrics:** Performance metrics (MSE, RMSE, MAE) and charts are rendered directly on the interface |
+### 1. Train & Export Model Artifacts
+```bash
+python model_pipeline.py
+```
+This trains the stacked LSTM and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`.
 
-| 🗄️ Dataset |
-| :--- |
-| **Yahoo Finance API (`yfinance`)**<br>Historical Open, High, Low, Close, and Volume (OHLCV) equity datasets.<br>*Dataset is retrieved dynamically via API calls.* |
+### 2. Start the FastAPI Server
+```bash
+uvicorn api:app --reload
+```
+Open `http://127.0.0.1:8000/docs` for interactive Swagger documentation.
 
-| 👤 Author |
-| :--- |
-| **Harshwardhan Singh** |
+* `GET /health` — Readiness check (`{"status": "ok"}`)
+* `POST /predict` — Predicts the next-day closing price from an 80+ day `close` and `volume` series
 
-| 📜 License |
-| :--- |
-| This project is for educational purposes |
+### 3. Run Automated Tests
+```bash
+python -m pytest -v
+```

@@ -1,3 +1,5 @@
+import os
+import joblib
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -47,7 +49,9 @@ def inverse_transform_close(
     return scaler.inverse_transform(dummy)[:, 0]
 
 
-def train_and_evaluate_all(df: pd.DataFrame, seq_len: int = 60):
+def train_and_evaluate_all(
+    df: pd.DataFrame, seq_len: int = 60, save_artifacts: bool = False
+):
     feature_cols = [
         'Close',
         'MA5',
@@ -72,12 +76,10 @@ def train_and_evaluate_all(df: pd.DataFrame, seq_len: int = 60):
     X_train_flat = X_train_lstm[:, -1, 1:]
     X_test_flat = X_test_lstm[:, -1, 1:]
 
-    # 1. Linear Regression
     lr = LinearRegression()
     lr.fit(X_train_flat, y_train_lstm)
     pred_lr_scaled = lr.predict(X_test_flat)
 
-    # 2. Random Forest
     rf = RandomForestRegressor(
         n_estimators=200,
         max_depth=10,
@@ -88,7 +90,6 @@ def train_and_evaluate_all(df: pd.DataFrame, seq_len: int = 60):
     rf.fit(X_train_flat, y_train_lstm)
     pred_rf_scaled = rf.predict(X_test_flat)
 
-    # 3. Stacked LSTM Network
     lstm_model = Sequential([
         LSTM(
             128,
@@ -114,6 +115,12 @@ def train_and_evaluate_all(df: pd.DataFrame, seq_len: int = 60):
         callbacks=[early_stop],
         verbose=0,
     )
+
+    if save_artifacts:
+        os.makedirs('artifacts', exist_ok=True)
+        lstm_model.save('artifacts/lstm_model.keras')
+        joblib.dump(scaler, 'artifacts/scaler.joblib')
+
     pred_lstm_scaled = lstm_model.predict(X_test_lstm, verbose=0)
 
     y_test_actual = inverse_transform_close(
@@ -145,3 +152,10 @@ def train_and_evaluate_all(df: pd.DataFrame, seq_len: int = 60):
         'Actual': y_test_actual,
         'Test_Dates': df.index[-len(y_test_actual) :],
     }
+
+
+if __name__ == '__main__':
+    raw_df = fetch_stock_data('AAPL', '2020-01-01', '2025-01-01')
+    feat_df = add_features(raw_df)
+    train_and_evaluate_all(feat_df, save_artifacts=True)
+    print('Saved artifacts/lstm_model.keras and artifacts/scaler.joblib')
