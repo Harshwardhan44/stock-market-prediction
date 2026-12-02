@@ -4,7 +4,7 @@ An end-to-end Machine Learning web application and REST API to forecast stock cl
 
 | 🚀 Features |
 | :--- |
-| • **Real-time & Historical Data Ingestion** using Yahoo Finance (`yfinance`) API<br>• **Technical Feature Engineering** with rolling Moving Averages (`MA5`, `MA20`, `MA100`, `MA200`) and lag features<br>• **Deep Learning & Classical ML Models**: Stacked LSTM, Random Forest Regressor, and Linear Regression<br>• **Artifact Export & Inference**: Stacked LSTM trained on 60-day sequence windows with saved Keras model and scaler artifacts<br>• **FastAPI REST Inference Service**: `/health` and `/predict` endpoints with Pydantic validation and automated `pytest` tests<br>• **Interactive Frontend Dashboard** built using Streamlit<br>• **Modular Pipeline** for preprocessing, feature extraction, training, and prediction<br>• **Predictive Visualizations** with test set predicted vs. actual price curves |
+| • **Real-time & Historical Data Ingestion** using Yahoo Finance (`yfinance`) API<br>• **Technical Feature Engineering** with rolling Moving Averages (`MA5`, `MA20`, `MA100`, `MA200`), percentage change, and lag features<br>• **Baselines & ML / Deep Learning Models**: Naive persistence baseline (`Today=Tomorrow`), Linear Regression, Random Forest Regressor, and Stacked LSTM<br>• **Leak-Free Preprocessing & Artifact Export**: `MinMaxScaler` fit strictly on the training split with saved `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`<br>• **FastAPI REST Inference Service**: `/health` and `/predict` endpoints with Pydantic input validation and mocked `pytest` tests<br>• **Interactive Frontend Dashboard** built using Streamlit<br>• **Predictive Visualizations** with test set predicted vs. actual price curves |
 
 | 💻 Tech Stack |
 | :--- |
@@ -24,7 +24,7 @@ An end-to-end Machine Learning web application and REST API to forecast stock cl
 ```bash
 python model_pipeline.py
 ```
-This trains the stacked LSTM and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`.
+Trains the models using a leak-free train-split scaler fit, prints evaluation metrics alongside a naive persistence baseline, and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`[cite: 18].
 
 ### 2. Start the FastAPI Server
 ```bash
@@ -39,3 +39,10 @@ Open `http://127.0.0.1:8000/docs` for interactive Swagger documentation.
 ```bash
 python -m pytest -v
 ```
+Tests run with mocked model and scaler artifacts so they pass on a fresh clone without requiring local training first[cite: 17].
+
+## Limitations & Evaluation Notes
+
+* **Price-Scale & Ticker Scope:** The default serialized model and scaler artifacts are trained on historical `AAPL` data (`2020-01-01` to `2025-01-01`) and reflect that price scale[cite: 15]. Passing series in a very different price range or asset class without retraining or per-ticker normalization will produce uncalibrated predictions[cite: 15].
+* **Baseline Comparison:** On daily closing price forecasting, a naive persistence baseline (`Tomorrow = Today`) is a strong benchmark to beat[cite: 15, 18]. Future iterations can explore forecasting returns/percentage changes, walk-forward validation, and hyperparameter tuning.
+* **Disclaimer:** This project is for educational and demonstration purposes only and is not financial or investment advice.
