@@ -1,22 +1,63 @@
 # 📈 Stock Market Prediction using Machine Learning
 
-An end-to-end Machine Learning web application and REST API to forecast stock closing prices using Linear Regression, Random Forest, and Stacked LSTM neural networks with interactive visualizations.
+An end-to-end Machine Learning web application and REST API to forecast next-day stock closing prices using Linear Regression, Random Forest, and Stacked LSTM neural networks with interactive visualizations.
 
-| 🚀 Features |
-| :--- |
-| • **Real-time & Historical Data Ingestion** using Yahoo Finance (`yfinance`) API<br>• **Technical Feature Engineering** with rolling Moving Averages (`MA5`, `MA20`, `MA100`, `MA200`), percentage change, and lag features<br>• **Baselines & ML / Deep Learning Models**: Naive persistence baseline (`Today=Tomorrow`), Linear Regression, Random Forest Regressor, and Stacked LSTM<br>• **Leak-Free Preprocessing & Artifact Export**: `MinMaxScaler` fit strictly on the training split with saved `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`<br>• **FastAPI REST Inference Service**: `/health` and `/predict` endpoints with Pydantic input validation and mocked `pytest` tests<br>• **Interactive Frontend Dashboard** built using Streamlit<br>• **Predictive Visualizations** with test set predicted vs. actual price curves |
+## 🚀 Features
 
-| 💻 Tech Stack |
-| :--- |
-| • **Python**<br>• **FastAPI & Uvicorn**<br>• **Pytest**<br>• **TensorFlow / Keras & Joblib**<br>• **Scikit-Learn**<br>• **Pandas**<br>• **NumPy**<br>• **Matplotlib**<br>• **Streamlit**<br>• **yfinance** |
+* **Real-time & Historical Data Ingestion** using Yahoo Finance (`yfinance`) API
+* **Technical Feature Engineering** with rolling Moving Averages (`MA5`, `MA20`), daily percentage change (`Pct_Change`), lag features (`Lag1`, `Lag2`), and trading volume
+* **Baselines & ML / Deep Learning Models**: Naive persistence baseline (`Today = Tomorrow`), Linear Regression, Random Forest Regressor, and Stacked LSTM (64 and 32 units with Dropout and Dense layers) using 60-day lookback windows
+* **Leak-Free Preprocessing & Artifact Export**: `MinMaxScaler` fitted strictly on the chronological training split with saved `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`
+* **FastAPI REST Inference Service**: `/health` and `/predict` endpoints with Pydantic validation and mocked `pytest` unit tests
+* **Interactive Streamlit Dashboard**: Displays engineered data, `MA5`/`MA20` trend plots, 4-model evaluation metrics (MSE, RMSE, MAE), and test-set predicted vs. actual price curves
 
-| 📁 Project Structure |
-| :--- |
-| ```text<br>stock-market-prediction/<br>├── .gitignore<br>├── requirements.txt<br>├── README.md<br>├── model_pipeline.py<br>├── app.py<br>├── api.py<br>└── tests/<br>    └── test_api.py<br>``` |
+## 💻 Tech Stack
 
-| ⚙️ Installation & Setup |
-| :--- |
-| 1. Clone the repository:<br>`git clone https://github.com/Harshwardhan44/stock-market-prediction.git`<br>`cd stock-market-prediction`<br>2. Create and activate a virtual environment:<br>`python -m venv venv`<br>`venv\Scripts\activate  # On Windows`<br>3. Install dependencies:<br>`pip install -r requirements.txt`<br>4. Run the Streamlit dashboard:<br>`streamlit run app.py` |
+* **Python**
+* **FastAPI & Uvicorn**
+* **Pytest**
+* **TensorFlow / Keras & Joblib**
+* **Scikit-Learn**
+* **Pandas & NumPy**
+* **Matplotlib**
+* **Streamlit**
+* **yfinance**
+
+## 📁 Project Structure
+
+```text
+stock-market-prediction/
+├── .gitignore
+├── pytest.ini
+├── requirements.txt
+├── README.md
+├── model_pipeline.py
+├── app.py
+├── api.py
+└── tests/
+    └── test_api.py
+```
+
+## ⚙️ Installation & Setup
+
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/Harshwardhan44/stock-market-prediction.git](https://github.com/Harshwardhan44/stock-market-prediction.git)
+   cd stock-market-prediction
+   ```
+2. Create and activate a virtual environment:
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate  # On Windows
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Run the Streamlit dashboard:
+   ```bash
+   streamlit run app.py
+   ```
 
 ## REST API & Testing
 
@@ -24,20 +65,19 @@ An end-to-end Machine Learning web application and REST API to forecast stock cl
 ```bash
 python model_pipeline.py
 ```
-Trains the models using a leak-free train-split scaler fit, prints evaluation metrics alongside a naive persistence baseline, and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`.
+Trains the models using a leak-free chronological train-split scaler fit, prints evaluation metrics alongside a naive persistence baseline, and saves `artifacts/lstm_model.keras` and `artifacts/scaler.joblib`.
 
 ### 2. Start the FastAPI Server
 ```bash
 uvicorn api:app --reload
 ```
 Open `http://127.0.0.1:8000/docs` for interactive Swagger documentation.
-
 * `GET /health` — Readiness check (`{"status": "ok"}`)
 * `POST /predict` — Predicts the next-day closing price from an 80+ day `close` and `volume` series
 
 ### 3. Run Automated Tests
 ```bash
-python -m pytest -v
+pytest -v
 ```
 Tests run with mocked model and scaler artifacts so they pass on a fresh clone without requiring local training first.
 
