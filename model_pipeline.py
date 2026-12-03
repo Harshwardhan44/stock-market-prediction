@@ -29,10 +29,13 @@ def fetch_and_engineer_features(
     end: str = "2025-01-01",
 ) -> pd.DataFrame:
     df = yf.download(ticker, start=start, end=end, progress=False)
+    if df is None or df.empty:
+        raise ValueError(f"No stock data found for '{ticker}' between {start} and {end}.")
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
 
     data = df[["Close", "Volume"]].copy().dropna()
+    data["Date"] = data.index
     data["MA5"] = data["Close"].rolling(window=5).mean()
     data["MA20"] = data["Close"].rolling(window=20).mean()
     data["Pct_Change"] = data["Close"].pct_change()
@@ -47,13 +50,18 @@ def create_sequences(
     scaled_features: np.ndarray,
     targets: np.ndarray,
     prev_closes: np.ndarray,
+    dates: np.ndarray | None = None,
     lookback: int = LOOKBACK,
 ):
-    x_seq, y_seq, baseline_seq = [], [], []
+    x_seq, y_seq, baseline_seq, date_seq = [], [], [], []
     for i in range(lookback, len(scaled_features)):
         x_seq.append(scaled_features[i - lookback : i])
-        y_seq.append(targets[i])
-        baseline_seq.append(prev_closes[i])
+        y_seq.append(targets[i - 1])
+        baseline_seq.append(prev_closes[i - 1])
+        if dates is not None:
+            date_seq.append(dates[i])
+    if dates is not None:
+        return np.array(x_seq), np.array(y_seq), np.array(baseline_seq), np.array(date_seq)
     return np.array(x_seq), np.array(y_seq), np.array(baseline_seq)
 
 
@@ -88,28 +96,37 @@ def run_pipeline(
     save_artifacts: bool = True,
 ):
     df = fetch_and_engineer_features(ticker=ticker, start=start, end=end)
+    split_idx = int(len(df) * train_ratio)
+    if split_idx <= LOOKBACK or split_idx >= len(df):
+        raise ValueError(
+            "Selected date range is too short. Please choose at least 1 year of data."
+        )
 
     raw_features = df[FEATURE_COLUMNS].values.astype(np.float32)
     raw_targets = df["Target"].values.astype(np.float32)
     raw_prev_close = df["Close"].values.astype(np.float32)
 
-    split_idx = int(len(df) * train_ratio)
-
-    # Fit scaler strictly on training split to prevent data leakage
     scaler = MinMaxScaler()
     scaler.fit(raw_features[:split_idx])
     scaled_features = scaler.transform(raw_features).astype(np.float32)
 
-    x_all, y_all, naive_all = create_sequences(
-        scaled_features, raw_targets, raw_prev_close, lookback=LOOKBACK
+    x_all, y_all, naive_all, date_all = create_sequences(
+        scaled_features,
+        raw_targets,
+        raw_prev_close,
+        dates=df["Date"].values,
+        lookback=LOOKBACK,
     )
 
-    seq_split = max(1, int(len(x_all) * train_ratio))
+    seq_split = max(1, split_idx - LOOKBACK)
     x_train, x_test = x_all[:seq_split], x_all[seq_split:]
     y_train, y_test = y_all[:seq_split], y_all[seq_split:]
     naive_test = naive_all[seq_split:]
+    test_dates = date_all[seq_split:]
 
-    # Flatten for classical tabular baselines
+    if len(x_test) == 0:
+        raise ValueError("Not enough rows for a test split. Please widen the date range.")
+
     x_train_2d = x_train.reshape(len(x_train), -1)
     x_test_2d = x_test.reshape(len(x_test), -1)
 
@@ -141,16 +158,23 @@ def run_pipeline(
 
     if save_artifacts:
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-        model_path = ARTIFACTS_DIR / "lstm_model.keras"
-        scaler_path = ARTIFACTS_DIR / "scaler.joblib"
-        lstm_model.save(model_path)
-        joblib.dump(scaler, scaler_path)
+        lstm_model.save(ARTIFACTS_DIR / "lstm_model.keras")
+        joblib.dump(scaler, ARTIFACTS_DIR / "scaler.joblib")
         print(f"\nSaved artifacts to {ARTIFACTS_DIR.resolve()}")
 
     return {
         "metrics": metrics,
         "lstm_model": lstm_model,
         "scaler": scaler,
+        "df": df,
+        "test_dates": test_dates,
+        "actual": y_test,
+        "predictions": {
+            "Naive (Today=Tomorrow)": naive_test,
+            "Linear Regression": lr_pred,
+            "Random Forest": rf_pred,
+            "Stacked LSTM": lstm_pred,
+        },
     }
 
 
